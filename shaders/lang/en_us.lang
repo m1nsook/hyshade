@@ -1,0 +1,17 @@
+screen.LIGHTING=Lighting
+screen.OUTLINES=World Outlines
+screen.MATERIALS=Materials
+profile.PERFORMANCE=Performance
+profile.QUALITY=Quality
+profile.HIGH=High
+option.shadowMapResolution=Shadow Resolution
+option.shadowDistance=Shadow Distance
+option.SHADOW_STRENGTH=Shadow Strength
+option.TORCH_WARMTH=Torch Warmth
+option.SATURATION=Color Saturation
+option.OUTLINES=World Outlines
+option.OUTLINE_WIDTH=Outline Width
+option.OUTLINE_LIGHT=Edge Highlights
+option.OUTLINE_DARK=Crease Darkness
+option.OUTLINE_DISTANCE=Outline Distance
+option.MATERIAL_SPECULAR=Material Highlights

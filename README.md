@@ -1,7 +1,22 @@
 # HyShade
 
-A performance-focused vanilla-style Minecraft shader pack for Iris and Sodium.
+Vanilla-first shader pack for Minecraft Java Edition, Fabric, Iris and Sodium.
 
-Development target: Minecraft 26.3 on Fabric, 1080p, 70 FPS on an RTX 3050 Laptop GPU (4 GB). This is a target, not a measured result.
+**v0.1.0-alpha — experimental, not in-game validated.** Target: Minecraft 26.3, native 1080p, 70 FPS sustained on RTX 3050 Laptop 4 GB. No measured FPS yet.
 
-The project is experimental. See the shader source and testing notes as they are added.
+## Installation
+Download the repository ZIP from Code > Download ZIP. Extract it and move the inner hyshade-main folder (the folder containing shaders/) into .minecraft/shaderpacks. Enable HyShade in Iris. Alternatively, download the packaged shader ZIP from the CI artifact when available.
+
+## Features
+- Vanilla sky, sun, moon, stars and fancy block clouds.
+- Rain and snow geometry/splashes hidden on supported Iris versions; server weather and vanilla weather lighting still apply.
+- Terrain sunlight/shadows, vanilla lightmap and ambient occlusion, warm block-light tint.
+- Configurable depth-curvature world outlines with bright ridges and dark creases.
+- Lightweight material-specific specular response for metals and gems; not a full PBR implementation.
+- Native-resolution single final pass. No volumetrics, ray tracing or extra color buffers.
+- Performance, Quality (default) and High profiles.
+
+## Validation
+See docs/TESTING.md. Actual Iris shader compilation, visual correctness and performance on the target hardware remain unverified. External labPBR, water reflections, bloom and dedicated entity-normal outlines are future milestones.
+
+API reference: https://shaders.properties/current/

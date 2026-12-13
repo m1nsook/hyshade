@@ -1,0 +1,33 @@
+name: Package shader
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check shader pairs and includes
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+          root = Path('shaders')
+          for file in root.glob('*.vsh'):
+              assert file.with_suffix('.fsh').is_file(), file
+          for file in root.glob('*.fsh'):
+              assert file.with_suffix('.vsh').is_file(), file
+          for file in root.rglob('*'):
+              if file.suffix in ('.vsh', '.fsh', '.glsl'):
+                  for include in re.findall(r'#include\s+"([^"]+)"', file.read_text()):
+                      assert (root / include.lstrip('/')).is_file(), (file, include)
+          PY
+      - name: Package
+        run: zip -r HyShade-0.1.0-alpha.zip shaders README.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HyShade-0.1.0-alpha
+          path: HyShade-0.1.0-alpha.zip
