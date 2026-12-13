@@ -2,6 +2,8 @@
 #include "/lib/options.glsl"
 uniform sampler2D colortex0;
 uniform sampler2D colortex2;
+uniform sampler2D colortex5;
+uniform mat4 gbufferProjection;
 uniform sampler2D depthtex0;
 uniform sampler2D depthtex2;
 uniform mat4 gbufferProjectionInverse;
@@ -10,6 +12,29 @@ layout(location=0) out vec4 color;
 float depthDistance(float z) {
     vec4 p = gbufferProjectionInverse * vec4(0.0,0.0,z*2.0-1.0,1.0);
     return abs(p.z/p.w);
+}
+vec3 positionAt(vec2 st,float z){
+    vec4 p=gbufferProjectionInverse*vec4(st*2.0-1.0,z*2.0-1.0,1.0);
+    return p.xyz/p.w;
+}
+float contactAO(vec2 st,float z,vec3 n){
+    vec3 p=positionAt(st,z);
+    if(abs(p.z)>48.0) return 0.0;
+    vec2 radius=0.5*vec2(gbufferProjection[0][0],gbufferProjection[1][1])*AO_RADIUS/max(abs(p.z),0.5);
+    float ao=0.0;
+    for(int i=0;i<AO_SAMPLES;i++){
+        float a=float(i)*2.39996323;
+        float r=sqrt((float(i)+0.5)/float(AO_SAMPLES));
+        vec2 q=st+vec2(cos(a),sin(a))*r*radius;
+        if(any(lessThan(q,vec2(0.0)))||any(greaterThan(q,vec2(1.0)))) continue;
+        float zz=texture(depthtex2,q).r;
+        if(zz>=1.0) continue;
+        vec3 delta=positionAt(q,zz)-p;
+        float len=length(delta);
+        float facing=max(dot(n,delta)/max(len,0.001)-0.07,0.0);
+        ao+=facing*(1.0-smoothstep(0.04,AO_RADIUS,len))*smoothstep(0.025,0.07,len);
+    }
+    return clamp(ao*3.0/float(AO_SAMPLES),0.0,1.0)*(1.0-smoothstep(32.0,48.0,abs(p.z)));
 }
 void main() {
     vec3 c = texture(colortex0,uv).rgb;

@@ -17,3 +17,14 @@ option.OUTLINE_DISTANCE=Outline Distance
 option.MATERIAL_SPECULAR=Material Highlights
 
 option.LIGHTING_BLEND=Custom Lighting Strength
+
+screen.ATMOSPHERE=Atmosphere
+screen.POST=Post Processing
+option.AO_STRENGTH=Contact Ambient Occlusion
+option.AO_RADIUS=AO Radius
+option.AO_SAMPLES=AO Samples
+option.BLOOM_STRENGTH=Bloom Strength
+option.SKY_HAZE=Atmospheric Haze
+option.SHADOW_SOFTNESS=Shadow Softness
+option.WATER_REFLECTION=Water Sky Reflection
+option.SUNLIGHT=Sunlight Intensity
