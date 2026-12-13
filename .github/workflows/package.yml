@@ -26,10 +26,13 @@ jobs:
                       assert (root / include.lstrip('/')).is_file(), (file, include)
                       for name, args in re.findall(r'const\s+vec4\s+(\w+ClearColor)\s*=\s*vec4\s*\(([^()]*)\)\s*;', file.read_text()):
                           assert len(args.split(',')) == 4, (file, name, 'Iris requires four explicit clear color components')
+                      source = file.read_text()
+                      code = re.sub(r'/\*.*?\*/|//[^\n]*', '', source, flags=re.S)
+                      assert not re.search(r'const\s+int\s+(?:colortex|shadowcolor)\d+Format\s*=\s*[A-Z][A-Z0-9_]*\s*;', code), (file, 'Iris format directive exposed to GLSL compiler')
           PY
       - name: Package
-        run: zip -r HyShade-0.2.1-alpha.zip shaders README.md
+        run: zip -r HyShade-0.2.2-alpha.zip shaders README.md
       - uses: actions/upload-artifact@v4
         with:
-          name: HyShade-0.2.1-alpha
-          path: HyShade-0.2.1-alpha.zip
+          name: HyShade-0.2.2-alpha
+          path: HyShade-0.2.2-alpha.zip

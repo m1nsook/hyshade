@@ -2,7 +2,9 @@
 uniform sampler2D colortex4;
 in vec2 uv;
 /* RENDERTARGETS: 5 */
+/*
 const int colortex5Format = RGBA16F;
+*/
 layout(location=0) out vec4 bloom;
 void main(){
     vec2 px=2.0/vec2(textureSize(colortex4,0));

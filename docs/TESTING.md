@@ -15,3 +15,5 @@ No measured results yet. This is a prototype, not a release-quality claim. Norma
 0.2.0: compare same view with Complementary at daytime and night, check sky gradients, sun/moon/stars, contact AO halos, shadow filtering, bloom, water vs glass, and 60-second frame-time capture. Sky reflections are not scene reflections. Test with Quality first.
 
 0.2.1: regression check for Iris directive parsing (colortex2ClearColor requires four explicit arguments); confirm the Quality profile and settings appear, then check runtime compilation. Previous v0.2.0 failed during pack loading before GPU compilation.
+
+0.2.2: Verify terrain cutout and both bloom programs compile without undefined image format identifiers. Check HDR scene and bloom buffers preserve floating-point range. CI rejects bare format identifiers in executable shader code.
