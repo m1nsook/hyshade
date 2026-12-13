@@ -21,8 +21,11 @@ in vec4 tint;
 in vec3 normalView;
 in vec3 posView;
 flat in int materialId;
-/* RENDERTARGETS: 0 */
+/* RENDERTARGETS: 0,2 */
+const int colortex2Format = RGBA8;
+const vec4 colortex2ClearColor = vec4(0.0);
 layout(location=0) out vec4 color;
+layout(location=1) out vec4 surface;
 float shadowAt(vec3 p, vec3 n, float ndl) {
     vec3 world = (gbufferModelViewInverse * vec4(p + n * 0.035, 1.0)).xyz;
     vec4 clip = shadowProjection * shadowModelView * vec4(world, 1.0);
@@ -35,7 +38,7 @@ float shadowAt(vec3 p, vec3 n, float ndl) {
     s += step(z, texture(shadowtex0, q.xy + vec2( 0.65,-0.65)*texel).r);
     s += step(z, texture(shadowtex0, q.xy + vec2(-0.65, 0.65)*texel).r);
     s += step(z, texture(shadowtex0, q.xy + vec2( 0.65, 0.65)*texel).r);
-    return mix(s * 0.25, 1.0, smoothstep(shadowDistance*0.75, shadowDistance, length(p.xz)));
+    return mix(s * 0.25, 1.0, smoothstep(shadowDistance*0.75, shadowDistance, length(p)));
 }
 void main() {
     vec4 base = texture(gtexture, uv) * tint;
@@ -46,13 +49,24 @@ void main() {
     float sky = clamp((lm.y-0.03125)/0.9375,0.0,1.0);
     float block = clamp((lm.x-0.03125)/0.9375,0.0,1.0);
     float sunHeight = (mat3(gbufferModelViewInverse)*normalize(sunPosition)).y;
-    float day = smoothstep(-0.05,0.16,sunHeight);
-    float direct = smoothstep(0.35,0.95,sky) * day;
-    vec3 lit = base.rgb * texture(lightmap,lm).rgb;
+    float day = smoothstep(-0.10,0.18,sunHeight);
+    float direct = smoothstep(0.42,0.96,sky) * mix(0.20,1.0,day);
+    vec3 vanillaLight = texture(lightmap,lm).rgb;
     float shade = 1.0;
-    if (direct > 0.01 && ndl > 0.01 && length(posView.xz) < shadowDistance) shade = shadowAt(posView,n,ndl);
-    lit *= 1.0 - SHADOW_STRENGTH * direct * ndl * (1.0-shade);
-    lit *= mix(vec3(1.0),vec3(1.0+TORCH_WARMTH,1.0,1.0-TORCH_WARMTH),block*(1.0-sky*0.5));
+    if (direct > 0.01 && ndl > 0.01 && length(posView) < shadowDistance) shade = shadowAt(posView,n,ndl);
+    // Ambient sky and warm local light are independent of direct sunlight.
+    float skyFill = pow(sky, 1.45) * mix(0.20,0.74,day);
+    float lamp = pow(block, 1.65) * 0.88;
+    vec3 skyTint = mix(vec3(0.55,0.69,1.0),vec3(0.88,0.95,1.0),day);
+    vec3 ambient = vec3(0.14) + skyTint * skyFill;
+    vec3 lampTint = vec3(1.0,0.96-TORCH_WARMTH*0.35,0.91-TORCH_WARMTH);
+    ambient = max(ambient, lampTint*lamp + vec3(0.09));
+    vec3 sunTint = mix(vec3(0.58,0.70,1.0),vec3(1.0,0.96,0.84),day);
+    vec3 sunlight = sunTint * direct * ndl * mix(0.62,0.0,SHADOW_STRENGTH*(1.0-shade)) * mix(0.35,1.0,shade);
+    vec3 lighting = mix(vanillaLight,ambient+sunlight,LIGHTING_BLEND);
+    vec3 lit = base.rgb * lighting;
+    // Gentle highlight rolloff preserves saturated vanilla textures.
+    lit = lit / (1.0 + max(lit-vec3(0.85),vec3(0.0))*0.65);
     if (materialId >= 10001 && materialId <= 10003 && direct > 0.01 && ndl > 0.01) {
         float exponent = materialId == 10003 ? 48.0 : 24.0;
         vec3 halfway = normalize(l-normalize(posView));
@@ -62,4 +76,5 @@ void main() {
     float d = fogShape == 1 ? max(length(posView.xz),abs(posView.y)) : length(posView);
     float fog = smoothstep(fogStart,max(fogStart+0.01,fogEnd),d);
     color = vec4(mix(lit,fogColor,fog),base.a);
+    surface = vec4(n * 0.5 + 0.5, materialId == 10010 ? 0.0 : 1.0);
 }

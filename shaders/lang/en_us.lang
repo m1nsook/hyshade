@@ -15,3 +15,5 @@ option.OUTLINE_LIGHT=Edge Highlights
 option.OUTLINE_DARK=Crease Darkness
 option.OUTLINE_DISTANCE=Outline Distance
 option.MATERIAL_SPECULAR=Material Highlights
+
+option.LIGHTING_BLEND=Custom Lighting Strength

@@ -1,41 +1,50 @@
 #version 330 compatibility
 #include "/lib/options.glsl"
 uniform sampler2D colortex0;
+uniform sampler2D colortex2;
 uniform sampler2D depthtex0;
 uniform sampler2D depthtex2;
 uniform mat4 gbufferProjectionInverse;
 in vec2 uv;
 layout(location=0) out vec4 color;
-float distanceAt(vec2 st,float z) {
-    vec4 p = gbufferProjectionInverse * vec4(st*2.0-1.0,z*2.0-1.0,1.0);
+float depthDistance(float z) {
+    vec4 p = gbufferProjectionInverse * vec4(0.0,0.0,z*2.0-1.0,1.0);
     return abs(p.z/p.w);
 }
 void main() {
     vec3 c = texture(colortex0,uv).rgb;
 #ifdef OUTLINES
-    float z = texture(depthtex2,uv).r;
-    float visible = texture(depthtex0,uv).r;
-    if (z < 1.0 && abs(z-visible) < 0.000002) {
-        float d = distanceAt(uv,z);
+    ivec2 size = textureSize(depthtex2,0);
+    ivec2 p = clamp(ivec2(uv*vec2(size)),ivec2(0),size-1);
+    float z = texelFetch(depthtex2,p,0).r;
+    float visible = texelFetch(depthtex0,p,0).r;
+    vec4 center = texelFetch(colortex2,p,0);
+    if (center.a > 0.5 && z < 1.0 && abs(z-visible) < 0.000002) {
+        float d = depthDistance(z);
         if (d < OUTLINE_DISTANCE) {
-            vec2 px = float(OUTLINE_WIDTH)/vec2(textureSize(depthtex2,0));
-            vec2 x = vec2(px.x,0.0), y = vec2(0.0,px.y);
-            // Perspective depth is affine on planar surfaces; second difference rejects slopes.
-            float a = texture(depthtex2,uv-x).r;
-            float b = texture(depthtex2,uv+x).r;
-            float e = texture(depthtex2,uv-y).r;
-            float f = texture(depthtex2,uv+y).r;
-            float gx = (a+b-2.0*z)*d*d;
-            float gy = (e+f-2.0*z)*d*d;
-            float ridge = smoothstep(0.006,0.035,max(gx,gy));
-            float crease = smoothstep(0.006,0.035,max(-gx,-gy));
-            float fade = 1.0-smoothstep(OUTLINE_DISTANCE*0.6,OUTLINE_DISTANCE,d);
-            c = mix(c,c*(1.0-OUTLINE_DARK),crease*fade);
-            c = mix(c,c+(1.0-c)*OUTLINE_LIGHT,ridge*fade);
+            vec3 n = normalize(center.xyz*2.0-1.0);
+            float ridge=0.0, crease=0.0;
+            const ivec2 offsets[4]=ivec2[4](ivec2(-1,0),ivec2(1,0),ivec2(0,-1),ivec2(0,1));
+            for(int i=0;i<4;i++){
+                ivec2 q=clamp(p+offsets[i]*OUTLINE_WIDTH,ivec2(0),size-1);
+                vec4 adj=texelFetch(colortex2,q,0);
+                if(adj.a<0.5) continue;
+                float zz=texelFetch(depthtex2,q,0).r;
+                if(zz>=1.0) continue;
+                float delta=depthDistance(zz)-d;
+                float angle=1.0-clamp(dot(n,normalize(adj.xyz*2.0-1.0)),-1.0,1.0);
+                float closeEdge=1.0-smoothstep(0.10+d*0.005,0.45+d*0.012,abs(delta));
+                float geometry=smoothstep(0.15,0.65,angle)*closeEdge;
+                ridge=max(ridge,geometry*step(-0.005,delta));
+                crease=max(crease,geometry*step(0.005,-delta));
+            }
+            float fade=1.0-smoothstep(OUTLINE_DISTANCE*0.55,OUTLINE_DISTANCE,d);
+            c*=1.0-OUTLINE_DARK*crease*fade;
+            c=mix(c,c+vec3(0.22,0.21,0.19)*(1.0-c),ridge*fade*min(OUTLINE_LIGHT*3.0,1.0));
         }
     }
 #endif
-    float lum = dot(c,vec3(0.2126,0.7152,0.0722));
-    c = mix(vec3(lum),c,SATURATION);
-    color = vec4(clamp(c,0.0,1.0),1.0);
+    float lum=dot(c,vec3(0.2126,0.7152,0.0722));
+    c=mix(vec3(lum),c,SATURATION);
+    color=vec4(clamp(c,0.0,1.0),1.0);
 }

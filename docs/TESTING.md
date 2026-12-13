@@ -8,4 +8,6 @@ Target setup: Minecraft 26.3, Fabric, compatible Iris/Sodium, RTX 3050 Laptop 4 
 4. Goal: sustained 70 FPS (14.29 ms/frame), with no recurring shader errors or severe visual artifacts.
 5. Check outline stability at distance and around held items, shadow acne, foliage cutouts, material highlights, night lighting and cave visibility.
 
-No measured results yet. This is a prototype, not a release-quality claim. Depth edges are not normal-based and can include entity silhouettes; labPBR and water reflections are not implemented. Rain visuals are hidden only with supported Iris weather directive.
+No measured results yet. This is a prototype, not a release-quality claim. Normal-aware terrain outlines may still bleed through overlapping entity geometry; labPBR and water reflections are not implemented. Rain visuals are hidden only with supported Iris weather directive.
+
+0.1.1: compare barn entrance, torch-lit interior and open field with reset Quality settings; check foliage mask, corner highlights and shadow contrast.
