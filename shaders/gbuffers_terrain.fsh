@@ -25,7 +25,7 @@ in vec3 posView;
 flat in int materialId;
 /* RENDERTARGETS: 0,2 */
 const int colortex2Format = RGBA8;
-const vec4 colortex2ClearColor = vec4(0.0);
+const vec4 colortex2ClearColor = vec4(0.0, 0.0, 0.0, 0.0);
 const int colortex0Format = RGBA16F;
 layout(location=0) out vec4 color;
 layout(location=1) out vec4 surface;
